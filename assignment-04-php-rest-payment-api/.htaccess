@@ -1,0 +1,6 @@
+# Preserve Authorization Bearer header for PHP under Apache / XAMPP
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP:Authorization} ^(.*)
+    RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+</IfModule>
