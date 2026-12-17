@@ -1,88 +1,77 @@
-# Student Management System — Assignment 02
+# PHP Assignments
 
-A clean, beginner-friendly **Student Management System (CRUD)** repository containing **two complete standalone PHP + MySQL implementations** with identical functionality:
+A beginner-friendly collection of **Core PHP & MySQL** assignments covering user authentication, procedural MySQLi CRUD, and PHP PDO CRUD—designed for students learning backend web development in XAMPP.
 
-1. **`student-management/`** — Built using **Core Procedural PHP + MySQLi**
-2. **`student-management-pdo/`** — Built using **PHP PDO (PHP Data Objects)**
+> **New to PHP & MySQL?** Read **[EXPLANATION.md](EXPLANATION.md)** for a complete student guide covering Authentication & Sessions (Assignment 01) and a side-by-side comparison of **Procedural MySQLi vs PHP PDO** (Assignments 02 & 03).
 
-> **New to PHP & MySQL?** Read **[EXPLANATION.md](EXPLANATION.md)** for a step-by-step student guide comparing Procedural MySQLi vs PDO, prepared statements, XSS protection, and the Post/Redirect/Get pattern.
+---
 
-## Tech Stack
+## Assignments Overview
 
-- **Frontend:** HTML5, CSS3 (responsive layout, custom stylesheets)
-- **Backend:** Core Procedural PHP (`MySQLi`) & PHP `PDO`
-- **Database:** MySQL / MariaDB
-- **Local Server:** XAMPP (Apache + MySQL + phpMyAdmin)
+| Assignment | Folder | Tech Stack | Key Concepts Covered |
+| :--- | :--- | :--- | :--- |
+| **Assignment 01** | [`assignment-01-php-login-system/`](assignment-01-php-login-system/) | Core Procedural PHP, MySQLi, HTML5, CSS3 | Registration, Login, `password_hash()` / `password_verify()`, PHP Sessions, Auth Guard, Secure Logout |
+| **Assignment 02** | [`assignment-02-student-crud-mysqli/`](assignment-02-student-crud-mysqli/) | Core Procedural PHP, MySQLi, HTML5, CSS3 | Student CRUD (Create, Read, Update, Delete), Prepared Statements (`?`), Input Validation, XSS Escaping |
+| **Assignment 03** | [`assignment-03-student-crud-pdo/`](assignment-03-student-crud-pdo/) | PHP PDO, MySQL, HTML5, CSS3 | Student CRUD using `PDO`, DSN Configuration, Named Placeholders (`:name`), `PDOException` Handling |
 
-## Features (Both Projects)
+---
 
-- **Create (`create.php`):** Add new students (`Name`, `Email`, `Phone`, `Address`) with server-side validation, sticky form values, duplicate-email protection, and prepared statements.
-- **Read (`index.php`):** Responsive dashboard showing total student count, database status, flash notifications, and a clean student records table.
-- **Update (`edit.php` & `update.php`):** Pre-filled edit form with prepared statements, validation, and session-flashed error/input preservation.
-- **Delete (`delete.php`):** Secure `POST`-based record deletion with a JavaScript confirmation dialog and affected-row checks.
-- **Security:** Output escaping via `escape_html()` (`htmlspecialchars`), prepared statements for all user inputs, and session-based success/error flash messages.
-
-## Project Structure
+## Repository Structure
 
 ```text
-CRUD/
+php-assignments/
 ├── .gitignore
 ├── README.md
-├── EXPLANATION.md                 # Beginner-friendly MySQLi vs PDO study guide
-├── student-management/            # Project 1: Procedural PHP + MySQLi
-│   ├── database.sql               # Database schema & sample seed records
-│   ├── db.php                     # Procedural MySQLi connection & escape_html()
-│   ├── style.css                  # Responsive CSS3 stylesheet (indigo theme)
-│   ├── index.php                  # Dashboard & Read view
-│   ├── create.php                 # Add Student form & insert handler
-│   ├── edit.php                   # Edit Student pre-filled form
-│   ├── update.php                 # Update Student POST handler
-│   └── delete.php                 # Delete Student POST handler
-└── student-management-pdo/        # Project 2: PHP PDO
-    ├── database.sql               # Database schema & sample seed records
-    ├── db.php                     # PDO connection (DSN, options) & escape_html()
-    ├── style.css                  # Responsive CSS3 stylesheet (teal theme)
-    ├── index.php                  # Dashboard & Read view using PDO
-    ├── create.php                 # Add Student form & PDO insert handler
-    ├── edit.php                   # Edit Student pre-filled form using PDO
-    ├── update.php                 # Update Student PDO POST handler
-    └── delete.php                 # Delete Student PDO POST handler
+├── EXPLANATION.md                          # Student learning guide (Auth + MySQLi vs PDO)
+├── assignment-01-php-login-system/         # Assignment 01: Login & Registration System
+│   ├── database.sql                        # php_login_system DB & users table
+│   ├── db.php                              # Procedural MySQLi connection & is_logged_in()
+│   ├── style.css                           # Responsive blue-themed auth & dashboard CSS3
+│   ├── index.php                           # Redirects to dashboard.php or login.php
+│   ├── register.php                        # User registration with password_hash()
+│   ├── login.php                           # Login verification with password_verify()
+│   ├── dashboard.php                       # Protected user profile dashboard
+│   └── logout.php                          # Session destruction & safe logout
+├── assignment-02-student-crud-mysqli/      # Assignment 02: Student CRUD (Procedural MySQLi)
+│   ├── database.sql                        # student_management DB & sample students
+│   ├── db.php                              # Procedural MySQLi connection & escape_html()
+│   ├── style.css                           # Responsive indigo-themed CRUD dashboard CSS3
+│   ├── index.php                           # Read all students dashboard
+│   ├── create.php                          # Create student form & handler
+│   ├── edit.php                            # Pre-filled edit form
+│   ├── update.php                          # Update student POST handler
+│   └── delete.php                          # Delete student POST handler
+└── assignment-03-student-crud-pdo/         # Assignment 03: Student CRUD (PHP PDO)
+    ├── database.sql                        # student_management DB & sample students
+    ├── db.php                              # PDO connection (DSN, options) & escape_html()
+    ├── style.css                           # Responsive teal-themed CRUD dashboard CSS3
+    ├── index.php                           # Read all students dashboard using PDO
+    ├── create.php                          # Create student form & PDO handler
+    ├── edit.php                            # Pre-filled edit form using PDO
+    ├── update.php                          # Update student PDO POST handler
+    └── delete.php                          # Delete student PDO POST handler
 ```
 
-## Database Setup (`database.sql`)
+---
 
-Both projects share the same schema (importing `database.sql` once sets up the database for both):
+## Database Setup
 
-```sql
-CREATE DATABASE IF NOT EXISTS student_management
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
+1. Start **Apache** and **MySQL** in the **XAMPP Control Panel**.
+2. Open **phpMyAdmin** at `http://localhost/phpmyadmin`.
+3. Import the SQL files:
+   - For **Assignment 01**, import `assignment-01-php-login-system/database.sql` (creates database `php_login_system` and table `users`).
+   - For **Assignments 02 & 03**, import `assignment-02-student-crud-mysqli/database.sql` (creates database `student_management` and table `students`, shared by both CRUD projects).
+4. *(Optional)* If your MySQL `root` user has a password, update `$db_pass` inside each assignment's `db.php`.
 
-USE student_management;
-
-CREATE TABLE IF NOT EXISTS students (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(150) NOT NULL UNIQUE,
-    phone VARCHAR(20) NOT NULL,
-    address VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT IGNORE INTO students (name, email, phone, address) VALUES
-('Ayesha Khan', 'ayesha.khan@example.com', '+1 555-0101', '123 Maple Street, Springfield'),
-('Daniel Rivera', 'daniel.rivera@example.com', '+1 555-0102', '456 Oak Avenue, Austin'),
-('Priya Sharma', 'priya.sharma@example.com', '+1 555-0103', '789 Pine Road, Seattle');
-```
+---
 
 ## How to Run in XAMPP
 
-1. **Copy both folders** (`student-management` and `student-management-pdo`) into your XAMPP `htdocs` directory (e.g., `C:\xampp\htdocs\` or `D:\xampp\htdocs\`).
-2. **Start Apache and MySQL** in the XAMPP Control Panel.
-3. **Import the database:**
-   - Open `http://localhost/phpmyadmin`
-   - Import `database.sql` from either project folder (or run the SQL above in the **SQL** tab).
-4. *(Optional)* If your MySQL `root` account has a password, update `$db_pass` in each project's `db.php`.
-5. **Open either application** in your browser:
-   - **Procedural MySQLi version:** `http://localhost/student-management/`
-   - **PHP PDO version:** `http://localhost/student-management-pdo/`
+1. Copy all three assignment folders into your XAMPP `htdocs` directory (e.g., `C:\xampp\htdocs\` or `D:\xampp\htdocs\`):
+   - `assignment-01-php-login-system`
+   - `assignment-02-student-crud-mysqli`
+   - `assignment-03-student-crud-pdo`
+2. Open each project in your browser:
+   - **Assignment 01 (Login System):** `http://localhost/assignment-01-php-login-system/`
+   - **Assignment 02 (Student CRUD — MySQLi):** `http://localhost/assignment-02-student-crud-mysqli/`
+   - **Assignment 03 (Student CRUD — PDO):** `http://localhost/assignment-03-student-crud-pdo/`

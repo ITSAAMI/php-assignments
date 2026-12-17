@@ -1,17 +1,66 @@
-# Student Guide: Procedural MySQLi vs PHP PDO (CRUD Explained)
+# Student Guide: PHP Authentication & CRUD (MySQLi vs PDO)
 
-Welcome! This repository contains **two complete versions** of the exact same **Student Management System** so you can learn and compare the two standard ways PHP connects to a MySQL database:
-
-1. **`student-management/`** — Built with **Core Procedural PHP + MySQLi** (indigo theme).
-2. **`student-management-pdo/`** — Built with **PHP PDO (PHP Data Objects)** (teal theme).
-
-Both projects share the same database (`student_management`), table (`students`), HTML forms, validation rules, and features.
+Welcome! This guide explains all **three PHP & MySQL assignments** in this repository so beginners can understand not just *what* the code does, but *why* each security and architecture choice is used.
 
 ---
 
-## 1. What is CRUD?
+## Part 1 — Assignment 01: PHP Login & Registration System (`assignment-01-php-login-system/`)
 
-Every database-driven web application revolves around four core operations called **CRUD**:
+Assignment 01 uses **Core Procedural PHP + MySQLi** to implement user registration, login, a protected dashboard, and logout.
+
+### 1.1 Never Store Plain-Text Passwords (`password_hash` & `password_verify`)
+Storing a user's password as plain text in MySQL is a major security risk. Instead:
+
+- **During Registration (`register.php`):**
+  ```php
+  $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+  ```
+  `password_hash()` uses strong one-way hashing (bcrypt/argon2) with an automatic random salt. You cannot "decrypt" it back to the original password.
+
+- **During Login (`login.php`):**
+  ```php
+  if ($user && password_verify($password, $user['password'])) { ... }
+  ```
+  `password_verify()` safely checks whether the typed password matches the stored hash in the database.
+
+### 1.2 Sessions & Preventing Session Fixation (`session_regenerate_id`)
+HTTP is stateless—each page request forgets who you are unless the server remembers you with a **PHP Session** (`session_start()` in `db.php`).
+
+- When login succeeds in `login.php`, we call:
+  ```php
+  session_regenerate_id(true);
+  ```
+  This creates a brand-new session ID and deletes the old one, protecting against **session fixation** attacks.
+- We then store safe user details in `$_SESSION['user_id']`, `$_SESSION['user_name']`, `$_SESSION['user_email']`, and `$_SESSION['user_created_at']`.
+
+### 1.3 Protecting Pages with an Auth Guard (`dashboard.php`)
+At the very top of `dashboard.php`, we call `is_logged_in()` (defined in `db.php`):
+```php
+if (!is_logged_in()) {
+    $_SESSION['error'] = 'Please log in to access the dashboard.';
+    mysqli_close($conn);
+    header('Location: login.php');
+    exit;
+}
+```
+If someone tries to visit `dashboard.php` directly without logging in, they are immediately redirected to `login.php`.
+
+### 1.4 Clean Logout (`logout.php`)
+Simply calling `unset($_SESSION['user_id'])` is not enough for a clean logout. `logout.php` does three things:
+1. Clears `$_SESSION = []`.
+2. Destroys the server session with `session_destroy()`.
+3. Starts a fresh session (`session_start()`) with a new session ID (`session_regenerate_id(true)`) solely to display `"You have been logged out successfully."` on `login.php`.
+
+---
+
+## Part 2 — Assignments 02 & 03: Student CRUD (Procedural MySQLi vs PHP PDO)
+
+Assignments 02 and 03 build the **exact same Student Management System** in two ways so you can compare them directly:
+
+1. **`assignment-02-student-crud-mysqli/`** — Built with **Core Procedural PHP + MySQLi** (indigo theme).
+2. **`assignment-03-student-crud-pdo/`** — Built with **PHP PDO (PHP Data Objects)** (teal theme).
+
+### 2.1 What is CRUD?
 
 | Letter | Operation | HTTP / Form Action | SQL Command | File in Project |
 | :--- | :--- | :--- | :--- | :--- |
@@ -20,11 +69,9 @@ Every database-driven web application revolves around four core operations calle
 | **U** | **Update** | `GET` (`edit.php`) + `POST` (`update.php`) | `UPDATE students SET ... WHERE id = ?` | `edit.php`, `update.php` |
 | **D** | **Delete** | `POST` form with JS confirm | `DELETE FROM students WHERE id = ?` | `delete.php` |
 
----
+### 2.2 Procedural MySQLi vs PHP PDO — Key Differences
 
-## 2. Procedural MySQLi vs PHP PDO — Key Differences
-
-| Feature | Procedural MySQLi (`student-management/`) | PHP PDO (`student-management-pdo/`) |
+| Feature | Procedural MySQLi (`assignment-02-student-crud-mysqli/`) | PHP PDO (`assignment-03-student-crud-pdo/`) |
 | :--- | :--- | :--- |
 | **Database Support** | MySQL / MariaDB only | 12+ databases (MySQL, PostgreSQL, SQLite, SQL Server, etc.) |
 | **Coding Style** | Pure functions (`mysqli_connect()`, `mysqli_prepare()`) | Light object methods (`new PDO()`, `$pdo->prepare()`) |
@@ -37,13 +84,11 @@ Every database-driven web application revolves around four core operations calle
 | **Affected Rows** | `mysqli_stmt_affected_rows($stmt)` | `$stmt->rowCount()` |
 | **Closing Connection** | `mysqli_close($conn);` | `$pdo = null;` |
 
----
+### 2.3 File-by-File Side-by-Side Walkthrough
 
-## 3. File-by-File Side-by-Side Walkthrough
+#### A. Database Connection (`db.php`)
 
-### A. Database Connection (`db.php`)
-
-**Procedural MySQLi (`student-management/db.php`):**
+**Procedural MySQLi (`assignment-02-student-crud-mysqli/db.php`):**
 ```php
 mysqli_report(MYSQLI_REPORT_OFF);
 $conn = mysqli_connect('localhost', 'root', '', 'student_management');
@@ -52,10 +97,9 @@ if (!$conn) {
 }
 mysqli_set_charset($conn, 'utf8mb4');
 ```
-- Uses `mysqli_connect()` and checks `if (!$conn)` manually.
-- `mysqli_report(MYSQLI_REPORT_OFF)` prevents PHP 8.1+ from throwing unhandled exceptions so `if (!$conn)` and `mysqli_errno()` work cleanly.
+- `mysqli_report(MYSQLI_REPORT_OFF)` stops PHP 8.1+ from throwing unhandled exceptions so `if (!$conn)` and `mysqli_errno()` checks work cleanly.
 
-**PHP PDO (`student-management-pdo/db.php`):**
+**PHP PDO (`assignment-03-student-crud-pdo/db.php`):**
 ```php
 $dsn = "mysql:host=localhost;dbname=student_management;charset=utf8mb4";
 $options = [
@@ -69,13 +113,10 @@ try {
     die('Database connection failed: ' . $e->getMessage());
 }
 ```
-- Uses a **DSN** string (`mysql:host=...;dbname=...;charset=utf8mb4`).
-- `PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION` makes PDO throw a `PDOException` whenever a query fails, which we catch with `try / catch`.
-- `PDO::ATTR_EMULATE_PREPARES => false` ensures MySQL runs true native prepared statements.
+- `PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION` throws a `PDOException` on SQL failures so we handle errors in `try / catch`.
+- `PDO::ATTR_EMULATE_PREPARES => false` ensures MySQL executes native prepared statements.
 
----
-
-### B. Reading Records (`index.php`)
+#### B. Reading Records (`index.php`)
 
 **MySQLi:**
 ```php
@@ -93,11 +134,8 @@ $students = $stmt->fetchAll();
 $total_students = count($students);
 foreach ($students as $student) { ... }
 ```
-- Both queries contain no user input, so running `mysqli_query()` / `$pdo->query()` directly is safe.
 
----
-
-### C. Creating a Student (`create.php`)
+#### C. Creating a Student (`create.php`)
 
 **MySQLi (Positional `?` + type string `'ssss'`):**
 ```php
@@ -118,20 +156,12 @@ $stmt->execute([
     ':address' => $address,
 ]);
 ```
-- Notice how PDO's named placeholders (`:name`, `:email`, etc.) remove the need to count `?` marks or track `'ssss'` type letters!
 
----
+#### D. Editing & Updating (`edit.php` and `update.php`)
+1. `edit.php` (`GET`) validates `?id=...`, fetches the existing student via prepared statement, and pre-fills the form.
+2. `update.php` (`POST`) validates inputs and runs `UPDATE students SET ... WHERE id = ...`. If validation fails or a duplicate email is entered, it stores `$_SESSION['errors']` and `$_SESSION['old']` and redirects back to `edit.php?id=...`.
 
-### D. Editing & Updating (`edit.php` and `update.php`)
-
-Why are `edit.php` and `update.php` two separate files?
-1. **`edit.php` (`GET`)** validates `?id=...`, fetches the existing student from MySQL using a prepared statement (`WHERE id = ?` / `WHERE id = :id`), and displays the pre-filled HTML form.
-2. **`update.php` (`POST`)** receives the submitted form, validates all fields, executes `UPDATE students SET ... WHERE id = ...`, and redirects.
-   - If validation fails or the email already exists, `update.php` stores the error messages in `$_SESSION['errors']` and the typed form values in `$_SESSION['old']`, then redirects back to `edit.php?id=...` so the user does not lose what they typed.
-
----
-
-### E. Deleting a Student (`delete.php`)
+#### E. Deleting a Student (`delete.php`)
 
 **MySQLi:**
 ```php
@@ -150,48 +180,18 @@ if ($stmt->rowCount() > 0) { ... }
 
 ---
 
-## 4. Essential Security & Architecture Concepts
+## Part 3 — Core Web Security & Architecture Concepts
 
-1. **Prepared Statements (Preventing SQL Injection)**
-   - Never put `$_POST['name']` or `$_GET['id']` directly inside a SQL string (like `"WHERE id = $id"`).
-   - Prepared statements send the SQL structure and user data separately, so malicious input like `' OR '1'='1` is treated strictly as plain text, never executable SQL.
-
-2. **Output Escaping (Preventing XSS)**
-   - Whenever printing database data or user input into HTML, wrap it in `escape_html($value)`:
-     ```php
-     htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-     ```
-   - This converts `<script>` into harmless text `&lt;script&gt;` so attackers cannot inject JavaScript into your dashboard.
-
-3. **Why Delete Uses `POST` Instead of `GET`**
-   - Using `<a href="delete.php?id=5">` (a `GET` link) is dangerous because browser prefetchers, search bots, or accidental link clicks could delete data.
-   - Instead, both projects use a `<form action="delete.php" method="POST">` with a JavaScript confirmation prompt (`onsubmit="return confirm(...);"`), and `delete.php` rejects non-`POST` requests.
-
-4. **Post / Redirect / Get (PRG) & Session Flash Messages**
-   - After a successful `INSERT`, `UPDATE`, or `DELETE`, we save a message in `$_SESSION['success']`, call `header('Location: index.php')`, and `exit`.
-   - `index.php` reads and `unset()`s the session message once. This prevents the browser's *"Confirm Form Resubmission"* popup when you refresh the page.
+1. **Prepared Statements (Preventing SQL Injection):** Never interpolate `$_POST` or `$_GET` variables directly inside SQL strings. Prepared statements keep SQL commands and user data strictly separated.
+2. **Output Escaping (Preventing XSS):** All user-supplied values printed in HTML pass through `escape_html($value)` (`htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8')`).
+3. **Why Delete & Logout Use `POST` Instead of `GET`:** Links (`GET`) can be triggered accidentally by browser prefetching or crawlers. Using `<form method="POST">` protects state-changing actions.
+4. **Post / Redirect / Get (PRG) & Flash Messages:** Storing a message in `$_SESSION['success']` and redirecting via `header('Location: ...')` prevents duplicate form submissions when refreshing the browser.
 
 ---
 
-## 5. Common XAMPP Troubleshooting
+## Part 4 — Practice Exercises for Students
 
-- **Database connection failed / MySQL refused connection:** Make sure **MySQL** is started in the XAMPP Control Panel.
-- **Unknown database `'student_management'`:** Open `http://localhost/phpmyadmin` and import `database.sql` from either project folder.
-- **Duplicate email error (`1062` / `23000`):** The `email` column has a `UNIQUE` constraint, so two students cannot share the same email address.
-- **Port 80 already in use:** Stop conflicting services (like IIS or another web server) or check Apache's port in XAMPP `httpd.conf`.
-
----
-
-## 6. Practice Exercises for Students
-
-Try these small challenges to test your understanding in both projects:
-
-1. **Add a New Field (`department` or `roll_number`):**
-   - Add the column in `database.sql` / phpMyAdmin (`ALTER TABLE students ADD ...`).
-   - Add the input field in `create.php` and `edit.php`, validate it in `create.php` and `update.php`, and display it in `index.php`.
-2. **Add Live Search:**
-   - Add a search input on `index.php` (`GET ?q=...`) and filter students with `WHERE name LIKE ? OR email LIKE ?` using a prepared statement.
-3. **Add Pagination:**
-   - Show 5 students per page using `LIMIT` and `OFFSET` in `index.php`.
-4. **Compare Error Handling:**
-   - Temporarily misspell a column name in `index.php` in both projects to see how `mysqli_query()` returns `false` while PDO throws a `PDOException`.
+1. **Remember Me / Last Login (Assignment 01):** Add a `last_login TIMESTAMP NULL` column to `users` and update it inside `login.php` on successful login.
+2. **Protect CRUD with Login (Assignments 01 + 02/03):** Combine Assignment 01's session check (`is_logged_in()`) with Assignment 02 or 03 so only logged-in users can view, add, edit, or delete students.
+3. **Add Live Search (Assignments 02 & 03):** Add a search box on `index.php` (`GET ?q=...`) and filter students using `LIKE` inside a prepared statement.
+4. **Add a New Column:** Add a `department` column to `students` and update `create.php`, `edit.php`, `update.php`, and `index.php`.
