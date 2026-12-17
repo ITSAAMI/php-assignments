@@ -189,7 +189,19 @@ if ($stmt->rowCount() > 0) { ... }
 
 ---
 
-## Part 4 — Practice Exercises for Students
+## Part 4 — Assignment 04: PHP REST, Login & Payment APIs (`assignment-04-php-rest-payment-api/`)
+
+Unlike Assignments 01–03 (which render full HTML pages), Assignment 04 builds **JSON REST APIs** that any frontend (JavaScript `fetch()`, mobile apps, or PHP `cURL`) can consume:
+
+1. **Login / Bearer Token Auth (`api/auth.php`):** Instead of browser-only PHP sessions, `register` and `login` issue a random 64-character `Bearer` token stored in `api_tokens`. Protected endpoints call `require_auth_user($pdo)` to verify `Authorization: Bearer <token>`, and `logout` deletes the token.
+2. **Payment Gateway API (`api/payments.php`):** Simulates real-world checkout gateways (like Stripe, PayPal, JazzCash, and EasyPaisa) with `POST` charges (`201 Created` or `402 Payment Required` when declined), `GET` transaction history, and `POST ?action=refund`.
+3. **Useful Utility APIs (`api/tools.php`) & PHP `cURL` Client (`curl_client_example.php`):** Demonstrates public health checks, currency conversion, and how server-side PHP calls external REST APIs using `curl_init()`.
+
+> For full endpoint tables, HTTP status codes, real-world API categories (Email, SMS/WhatsApp, Maps, AI, OAuth, Shipping), and `curl` examples, see **[assignment-04-php-rest-payment-api/API_GUIDE.md](assignment-04-php-rest-payment-api/API_GUIDE.md)**.
+
+---
+
+## Part 5 — Practice Exercises for Students
 
 1. **Remember Me / Last Login (Assignment 01):** Add a `last_login TIMESTAMP NULL` column to `users` and update it inside `login.php` on successful login.
 2. **Protect CRUD with Login (Assignments 01 + 02/03):** Combine Assignment 01's session check (`is_logged_in()`) with Assignment 02 or 03 so only logged-in users can view, add, edit, or delete students.
